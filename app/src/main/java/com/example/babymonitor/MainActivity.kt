@@ -81,7 +81,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(ink)
             setHintTextColor(muted)
             backgroundTintList = ColorStateList.valueOf(honey)
-            singleLine = true
+            setSingleLine(true)
             setPadding(dp(4), dp(8), dp(4), dp(8))
         }
         configCard.addView(nameEt, matchWrap())
@@ -93,7 +93,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(ink)
             setHintTextColor(muted)
             backgroundTintList = ColorStateList.valueOf(honey)
-            singleLine = true
+            setSingleLine(true)
             setPadding(dp(4), dp(8), dp(4), dp(8))
         }
         configCard.addView(passEt, matchWrap())
