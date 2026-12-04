@@ -10,6 +10,9 @@ object Config {
     fun pass(c: Context): String = p(c).getString("pass", "") ?: ""
     fun ssid(c: Context): String = "DIRECT-BB-" + suffix(c)        // SSID de Wi-Fi Direct: "DIRECT-xx-..." (máx. 32)
 
+    fun role(c: Context): String = p(c).getString("role", "parent") ?: "parent"
+    fun setRole(c: Context, r: String) = p(c).edit().putString("role", r).apply()
+
     /** 0 = desligado, 1 = sensibilidade alta, 2 = média, 3 = baixa */
     fun voxMode(c: Context): Int = p(c).getInt("vox", 0)
     fun setVox(c: Context, m: Int) = p(c).edit().putInt("vox", m).apply()

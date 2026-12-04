@@ -32,6 +32,8 @@ class ParentService : Service() {
         const val A_LISTEN = "listen"; const val A_STOP = "stop"; const val A_SILENCE = "silence"; const val A_QUIT = "quit"; const val A_VOX = "vox"
         @Volatile var onStatus: ((String) -> Unit)? = null
         @Volatile var lastStatus = "Iniciando…"
+        @Volatile var level = 0          // nível do áudio recebido, 0..100 (medidor da tela)
+        @Volatile var levelAt = 0L
     }
 
     private val io = Executors.newCachedThreadPool()
@@ -205,6 +207,7 @@ class ParentService : Service() {
                     if (f.type == Proto.T_AUDIO && listening) {
                         if (ins.available() > Proto.FRAME_BYTES * 25) continue   // >500 ms acumulados: descarta
                         lastAudioAt = SystemClock.elapsedRealtime()
+                        level = levelOf(f.payload); levelAt = lastAudioAt
                         if (!trackPlaying) { track?.play(); trackPlaying = true }
                         if (!soundNow) { soundNow = true; if (vox != 0) status(linkText()) }
                         track?.write(f.payload, 0, f.payload.size)
@@ -274,6 +277,20 @@ class ParentService : Service() {
             try { out?.let { Proto.write(it, Proto.T_VOX, byteArrayOf(vox.toByte())) } } catch (e: IOException) {}
         }
         if (up) status(linkText())
+    }
+
+    /** Nível do áudio recebido em 0..100 (escala de -60 a 0 dBFS). */
+    private fun levelOf(b: ByteArray): Int {
+        var sum = 0L
+        var i = 0
+        while (i + 1 < b.size) {
+            val s = ((b[i + 1].toInt() shl 8) or (b[i].toInt() and 0xFF)).toShort().toInt()
+            sum += s * s
+            i += 2
+        }
+        val rms = Math.sqrt(sum.toDouble() / (b.size / 2).coerceAtLeast(1)).coerceAtLeast(1.0)
+        val db = 20 * Math.log10(rms / 32768.0)
+        return ((db + 60) / 60 * 100).toInt().coerceIn(0, 100)
     }
 
     private fun linkText(): String = when {
